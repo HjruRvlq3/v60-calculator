@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>V60 — калькулятор</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#e8eef0;--card:#f6f9fa;--ink:#13232b;--mut:#5d727c;--acc:#7a3f17;--liq:#8a4a1f;--track:#c9d6db;--line:#d3dee2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e181d;--card:#16252c;--ink:#e6eef1;--mut:#8aa1ab;--acc:#e0a24e;--liq:#c98a3a;--track:#2a3d46;--line:#223540;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e181d;--card:#16252c;--ink:#e6eef1;--mut:#8aa1ab;--acc:#e0a24e;--liq:#c98a3a;--track:#2a3d46;--line:#223540;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px 44px}
+h1{font:700 15px/1 Manrope,system-ui,sans-serif;color:var(--mut);margin:0 0 14px;letter-spacing:.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.hero{display:flex;gap:18px;align-items:center}
+.hero svg{flex:0 0 96px;width:96px;height:auto}
+.big{font:800 64px/1 Manrope,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big i{font:600 20px Manrope,system-ui,sans-serif;font-style:normal;color:var(--mut);margin-left:6px;letter-spacing:0}
+.sub{color:var(--mut);margin-top:8px;font-size:15px}
+.row{margin-bottom:14px}.row:last-child{margin-bottom:0}
+.rh{display:flex;justify-content:space-between;align-items:baseline}
+.rh label{font-weight:600}
+.rh b{font:700 22px Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.rh b i{font:500 14px Manrope,system-ui,sans-serif;font-style:normal;color:var(--mut);margin-left:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--acc) var(--p,50%),var(--track) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--card);border:3px solid var(--acc);box-shadow:0 2px 6px #0003}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--acc)}
+input[type=range]:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.lock{display:flex;align-items:center;gap:10px;margin-top:4px;color:var(--mut);font-size:14px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--bg)}
+.seg button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:14px;padding:6px 14px;border-radius:99px;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--card)}
+.th{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.th h2{margin:0;font-size:17px}
+#go{border:0;background:var(--acc);color:var(--card);font:700 15px Manrope,system-ui,sans-serif;padding:11px 20px;border-radius:99px;cursor:pointer}
+#now{text-align:center;padding:10px 0 2px}
+#now[hidden]{display:none}
+#clock{font:800 56px/1 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#tgt{font-size:20px;font-weight:600;margin-top:6px}
+#nxt{color:var(--mut);font-size:14px}
+ol{list-style:none;margin:10px 0 0;padding:0}
+li{position:relative;display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 8px 13px;border-radius:12px}
+li+li{border-top:1px solid var(--line)}
+li .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--track);display:grid;place-items:center;font-size:13px;color:var(--mut)}
+li b{display:block}
+li small{color:var(--mut);font-size:13px}
+li .a{text-align:right;font-weight:600}
+li .a small{display:block;font-weight:400}
+li u{position:absolute;left:8px;bottom:5px;height:3px;border-radius:2px;background:var(--track);text-decoration:none}
+li.done{opacity:.5}
+li.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+li.on .n{background:var(--acc);border-color:var(--acc);color:var(--card)}
+li.on u{background:var(--acc)}
+.note{color:var(--mut);font-size:13px;margin:0}
+@media (prefers-reduced-motion:no-preference){#liq{transition:y .25s,height .25s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Калькулятор для воронки V60</h1>
+
+<div class="card hero">
+<svg viewBox="0 0 100 130" aria-hidden="true">
+<defs><clipPath id="cp"><path d="M14 8h72l-6 106a10 10 0 0 1-10 9H30a10 10 0 0 1-10-9z"/></clipPath></defs>
+<g clip-path="url(#cp)"><rect id="liq" x="0" y="60" width="100" height="70" fill="var(--liq)"/></g>
+<path d="M14 8h72l-6 106a10 10 0 0 1-10 9H30a10 10 0 0 1-10-9z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+<g stroke="var(--ink)" stroke-width="2" opacity=".55"><path d="M16 38h14M16 68h14M16 98h14"/></g>
+</svg>
+<div>
+<div class="big"><span id="hd"></span><i>мл</i></div>
+<div class="sub" id="hs"></div>
+</div>
+</div>
+
+<div class="card">
+<div class="row"><div class="rh"><label for="d">Напиток</label><b><span id="dv"></span><i>мл</i></b></div><input type="range" id="d" min="30" max="1000" step="5"></div>
+<div class="row"><div class="rh"><label for="c">Кофе</label><b><span id="cv"></span><i>г</i></b></div><input type="range" id="c" min="5" max="60" step="0.5"></div>
+
+<div class="row"><div class="rh"><label for="r">Пропорция</label><b><span id="rv"></span></b></div><input type="range" id="r" min="10" max="20" step="0.5">
+</div>
+
+</div>
+
+<div class="card">
+<div class="row"><div class="rh"><label for="n">Вливания</label><b><span id="nv"></span></b></div><input type="range" id="n" min="1" max="8" step="1"></div>
+<div class="row"><div class="rh"><label for="t">Пауза между вливаниями</label><b><span id="tv"></span><i>с</i></b></div><input type="range" id="t" min="10" max="120" step="5"></div>
+<p class="note" id="tot"></p>
+</div>
+
+<div class="card">
+<div class="th"><h2>Рецепт по шагам</h2><button id="go">Старт</button></div>
+<div id="now" hidden><div id="clock">0:00</div><div id="tgt"></div><div id="nxt"></div></div>
+<ol id="steps"></ol>
+<p class="note" style="margin-top:10px">Первое вливание — блум, 2 г воды на 1 г кофе. Остальное делится поровну. Цифры «до …» — показания весов.</p>
+</div>
+</div>
+
+<script>
+const K=0,$=id=>document.getElementById(id);
+let S={c:18,r:16,n:4,t:30,lock:'d'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('v60b')||'{}'))}catch(e){}
+const W=()=>S.c*S.r,D=()=>S.c*(S.r-K);
+const fmt=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const r1=x=>Math.round(x*10)/10;
+
+function plan(){
+  const w=Math.round(W()),n=S.n;let a;
+  if(n==1)a=[w];
+  else{
+    const b=Math.min(Math.round(S.c*2),Math.floor(w/2)),rest=w-b,e=Math.floor(rest/(n-1));
+    a=[b];for(let i=1;i<n;i++)a.push(i<n-1?e:rest-e*(n-2));
+  }
+  let s=0;return a.map((x,i)=>({x,s:s+=x,t:i*S.t}));
+}
+
+function fill(el){el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%')}
+
+function up(src){
+  S.c=Math.min(60,Math.max(5,S.c));
+  if(W()>1200)S.c=1200/S.r;
+  const v={c:S.c,d:D(),r:S.r,n:S.n,t:S.t};
+  for(const k in v){const el=$(k);if(k!==src||Math.abs(+el.value-v[k])>+el.step)el.value=v[k];fill(el)}
+  const w=Math.round(W()),d=Math.round(D());
+  $('cv').textContent=r1(S.c);$('dv').textContent=d;
+  $('rv').textContent='1 : '+S.r;$('nv').textContent=S.n;$('tv').textContent=S.t;
+  $('hd').textContent=d;
+  $('hs').textContent=r1(S.c)+' г кофе, пропорция 1 : '+S.r;
+  const h=Math.max(6,Math.min(1,d/1000)*104);
+  $('liq').setAttribute('y',118-h);$('liq').setAttribute('height',h+12);
+  
+  const P=plan(),last=(S.n-1)*S.t;
+  $('tot').textContent='Последнее вливание на '+fmt(last)+', дальше вода уходит через кофе ещё около минуты.';
+  $('steps').innerHTML=P.map((p,i)=>`<li data-i="${i}"><span class="n">${i+1}</span><div><b>${i==0&&P.length>1?'Блум':'Вливание '+(i+1)}</b><small>на ${fmt(p.t)}</small></div><div class="a">+${p.x} мл<small>до ${p.s} г</small></div><u style="width:calc(${p.s/w*100}% - 16px)"></u></li>`).join('');
+  if(T)mark(cur);
+  try{localStorage.setItem('v60b',JSON.stringify(S))}catch(e){}
+}
+
+$('c').oninput=e=>{S.c=+e.target.value;up('c')};
+
+$('d').oninput=e=>{S.c=+e.target.value/(S.r-K);up('d')};
+$('r').oninput=e=>{const r=+e.target.value,d=D();S.r=r;S.c=d/(r-K);up('r')};
+$('n').oninput=e=>{S.n=+e.target.value;up('n')};
+$('t').oninput=e=>{S.t=+e.target.value;up('t')};
+
+
+let T=null,t0=0,cur=-1,ac=null,wl=null;
+function mark(i){document.querySelectorAll('#steps li').forEach((li,k)=>{li.classList.toggle('on',k===i);li.classList.toggle('done',k<i)})}
+function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);g.gain.value=.08;o.frequency.value=880;o.start();o.stop(ac.currentTime+.15)}catch(e){}}
+function tick(){
+  const e=(Date.now()-t0)/1000,P=plan();let i=0;
+  P.forEach((p,k)=>{if(e>=p.t)i=k});
+  if(i!==cur){cur=i;mark(i);if(navigator.vibrate)navigator.vibrate(200);beep()}
+  $('clock').textContent=fmt(e);
+  $('tgt').textContent='Лей до '+P[i].s+' г';
+  const nx=P[i+1];
+  $('nxt').textContent=nx?'следующее вливание через '+Math.ceil(nx.t-e)+' с':'всё налито, ждём слив';
+}
+$('go').onclick=async()=>{
+  if(T){clearInterval(T);T=null;cur=-1;$('go').textContent='Старт';$('now').hidden=true;mark(-1);if(wl){wl.release();wl=null}return}
+  t0=Date.now();cur=-1;$('now').hidden=false;$('go').textContent='Стоп';
+  T=setInterval(tick,100);tick();
+  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+};
+up();
+</script>
+</body>
+</html>
